@@ -30,5 +30,6 @@ in {
   # Darwin hosts whose first account is named differently; same uid.
   darwinHosts = {
     mini = darwin // {name = "john";};
+    MBP-VJY-JER = darwin // {name = "john"; userinfo = darwin.userinfo // {altEmail = "jeriksson@evroc.com";};};
   };
 }

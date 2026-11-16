@@ -4,16 +4,18 @@ in {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    extraConfig = ''
-      Include ${homeDirectory}/.ssh/config.d/*.conf
-    '';
+    # At the top, so a host's settings there win over the defaults below:
+    # ssh takes the first value it finds.
+    includes = ["${homeDirectory}/.ssh/config.d/*.conf"];
     settings = {
       "*" = {
         ControlPersist = "30m";
         ControlMaster = "auto";
         ControlPath = "~/.ssh/master-%r@%n:%p";
-        ServerAliveInterval = 60;
-        ServerAliveCountMax = 3;
+        # A connection that died (lid closed, another network) is noticed
+        # in about 30s, so the master goes and the next ssh connects anew.
+        ServerAliveInterval = 15;
+        ServerAliveCountMax = 2;
         HashKnownHosts = false;
         ForwardAgent = true;
         AddKeysToAgent = "no";
