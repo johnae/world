@@ -41,6 +41,15 @@
           });
         })
         (_final: prev: {
+          # otelcol-contrib pulls in cockroachdb/swiss, which links against Go
+          # runtime internals that are gone in Go 1.27. Build it with 1.26
+          # until upstream bumps the dependency.
+          opentelemetry-collector-releases = prev.opentelemetry-collector-releases.override {
+            buildGoModule = prev.buildGo126Module;
+            go = prev.go_1_26;
+          };
+        })
+        (_final: prev: {
           google-cloud-sdk-gke = prev.google-cloud-sdk.withExtraComponents [
             prev.google-cloud-sdk.components.gke-gcloud-auth-plugin
             prev.google-cloud-sdk.components.config-connector
