@@ -1,6 +1,7 @@
 {
   adminUser,
   config,
+  lib,
   ...
 }: {
   age.secrets = {
@@ -13,6 +14,11 @@
       owner = "${toString adminUser.uid}";
     };
   };
+
+  ## The cache grows to several GB and would fill a tmpfs root.
+  environment.persistence."/keep".directories = lib.mkIf config.ephemeralRoot [
+    "/var/cache/restic-backups-remote"
+  ];
 
   services.restic = {
     backups = {
