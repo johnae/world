@@ -36,11 +36,27 @@
         initialize = true;
         timerConfig.OnCalendar = "*-*-* *:00:00";
         timerConfig.RandomizedDelaySec = "5m";
-        extraBackupArgs = [
-          "--exclude=\".direnv\""
-          "--exclude=\".terraform\""
-          "--exclude=\"node_modules/*\""
+        ## What builds and dev shells make again on their own. Cargo's target directories alone
+        ## were most of what got read every hour, and new builds most of what got uploaded.
+        exclude = [
+          "target"
+          ".devenv"
+          ".direnv"
+          ".giant"
+          ".terraform"
+          "node_modules"
+          "__pycache__"
+          ".pytest_cache"
+          ".zig-cache"
+          "zig-out"
+          ## wrath's store and builds, its local binary cache, and disk images.
+          "/home/${adminUser.name}/Development/usrview/work"
+          "/home/${adminUser.name}/Development/wrath-cache"
+          "/home/${adminUser.name}/Development/*.img"
+          "/home/${adminUser.name}/Development/.kern-tmp"
         ];
+        ## Any directory marked as a cache with a CACHEDIR.TAG.
+        extraBackupArgs = ["--exclude-caches"];
       };
     };
   };
