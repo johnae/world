@@ -31,7 +31,6 @@
     ../../../profiles/state.nix
     ../../../profiles/syncthing.nix
     ../../../profiles/tailscale.nix
-    ../../../profiles/vaultwarden.nix
     ../../../profiles/zram.nix
   ];
 
@@ -141,12 +140,9 @@
     unitConfig.ConditionPathExists = "!/keep/stop-services-before-bootstrapping";
     script = ''
       touch /keep/stop-services-before-bootstrapping
-      systemctl stop acme-bw.9000.dev.timer || true
-      systemctl stop acme-bw.9000.dev.service || true
       systemctl stop restic-backups-remote.timer || true
-      systemctl stop vaultwarden || true
     '';
-    before = ["acme-bw.9000.dev.timer" "acme-bw.9000.dev.service" "restic-backups-remote.timer" "vaultwarden.service" "bootstrap.service"];
+    before = ["restic-backups-remote.timer" "bootstrap.service"];
     wantedBy = ["multi-user.target"];
   };
 
@@ -169,22 +165,14 @@
     };
     script = ''
       touch /keep/bootstrapped
-      systemctl stop acme-bw.9000.dev.timer || true
-      systemctl stop acme-bw.9000.dev.service || true
       systemctl stop restic-backups-remote.timer || true
-      systemctl stop vaultwarden || true
       mkdir -p /root/.cache
-      rm -rf /var/lib/vaultwarden/*
-      rm -rf /var/lib/bitwarden_rs/*
 
-      ${pkgs.restic}/bin/restic restore latest:/var/lib/vw-backup --target /var/lib/vw-backup --host ${hostName} || true
       ${pkgs.restic}/bin/restic restore latest:/var/lib/acme --target /var/lib/acme --host ${hostName} || true
       chown acme:acme /var/lib/acme
       chown -R acme:nginx /var/lib/acme/*
 
       systemctl start restic-backups-remote.timer
-      systemctl start acme-bw.9000.dev.timer
-      systemctl restart vaultwarden
       systemctl restart nginx
     '';
     after = ["network-online.target" "stop-services-before-bootstrapping.service"];
@@ -199,7 +187,6 @@
       mode = "777";
     };
     john-9000-dev-mail.rekeyFile = ../../../secrets/john-9000-dev-mail.age;
-    vaultwarden-env.rekeyFile = ../../../secrets/vaultwarden-env.age;
     syncthing-cert = {
       rekeyFile = ../../../secrets/${hostName}/syncthing-cert.age;
       owner = "${toString adminUser.uid}";
@@ -229,9 +216,6 @@
   };
 
   security.acme.certs = {
-    "bw.9000.dev" = {
-      group = "nginx";
-    };
     "tika.9000.dev" = {
       group = "nginx";
     };
@@ -267,7 +251,6 @@
     };
   in {
     ollama = record // {host = "eris";};
-    bw = record;
     tika = record;
     victoriametrics = record;
     victorialogs = record;
@@ -284,21 +267,6 @@
 
   services.tika.enable = true;
 
-  services.vaultwarden = {
-    enable = true;
-    environmentFile = config.age.secrets.vaultwarden-env.path;
-    backupDir = "/var/lib/vw-backup";
-
-    config = {
-      DOMAIN = "https://bw.9000.dev";
-      SIGNUPS_ALLOWED = "false";
-      PASSWORD_HINTS_ALLOWED = "false";
-      ROCKET_ADDRESS = "127.0.0.1";
-      ROCKET_PORT = 8222;
-      PASSWORD_ITERATIONS = 600000;
-    };
-  };
-
   environment.persistence."/keep".directories = [
     "/var/dkim"
     "/var/lib/dovecot"
@@ -307,9 +275,6 @@
     "/var/lib/private/victoriametrics"
     "/var/sieve"
     "/var/vmail"
-    ## restic's cache grows as big as the repository's index and packs it
-    ## reads (14 GB): on the root tmpfs it filled / at every hourly backup.
-    "/var/cache/restic-backups-remote"
   ];
 
   services.grafana.enable = true;
@@ -385,12 +350,6 @@
         locations."/".proxyWebsockets = true;
         forceSSL = true;
       };
-      "bw.9000.dev" = {
-        useACMEHost = "bw.9000.dev";
-        locations."/".proxyPass = "http://localhost:8222";
-        locations."/".proxyWebsockets = true;
-        forceSSL = true;
-      };
       "grafana.9000.dev" = {
         useACMEHost = "grafana.9000.dev";
         locations."/".proxyPass = "http://localhost:3000";
@@ -438,7 +397,6 @@
           "--keep-yearly 75"
         ];
         paths = [
-          "/var/lib/vw-backup"
           "/var/lib/matrix-conduit/backups"
           "/var/lib/acme"
           "/var/sieve"
