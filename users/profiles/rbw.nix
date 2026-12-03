@@ -4,8 +4,6 @@
   config,
   ...
 }: let
-  inherit (config) userinfo;
-
   # rbw passes --ttyname whenever the calling client has a terminal, so a
   # terminal caller gets its prompt on its own tty and a GUI caller gets a
   # dialog. Display variables can't be used for this: a zellij pane keeps the
@@ -27,7 +25,10 @@
 in {
   programs.rbw.enable = true;
   programs.rbw.settings = {
-    inherit (userinfo) email;
+    # The vault account matches the Zitadel user, so SSO links to it.
+    email = "john@9000.dev";
+    # Login goes through Zitadel SSO; vaultwarden ignores the identifier.
+    sso_id = "9000.dev";
     lock_timeout = 3600 * 10;
     pinentry =
       if pkgs.stdenv.hostPlatform.isLinux
