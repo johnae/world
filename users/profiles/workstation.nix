@@ -70,26 +70,26 @@ in {
   xdg.mimeApps = {
     enable = true;
     associations.added = {
-      "application/x-extension-htm" = "Chromium.desktop";
-      "application/x-extension-html" = "Chromium.desktop";
-      "application/x-extension-shtml" = "Chromium.desktop";
-      "application/x-extension-xhtml" = "Chromium.desktop";
-      "application/x-extension-xht" = "Chromium.desktop";
+      "application/x-extension-htm" = "zen-beta.desktop";
+      "application/x-extension-html" = "zen-beta.desktop";
+      "application/x-extension-shtml" = "zen-beta.desktop";
+      "application/x-extension-xhtml" = "zen-beta.desktop";
+      "application/x-extension-xht" = "zen-beta.desktop";
     };
 
     defaultApplications = {
-      "text/html" = "Chromium.desktop";
-      "x-scheme-handler/http" = "Chromium.desktop";
-      "x-scheme-handler/https" = "Chromium.desktop";
-      "x-scheme-handler/about" = "Chromium.desktop";
-      "x-scheme-handler/unknown" = "Chromium.desktop";
-      "x-scheme-handler/chrome" = "Chromium.desktop";
-      "application/x-exension-htm" = "Chromium.desktop";
-      "application/x-exension-html" = "Chromium.desktop";
-      "application/x-exension-shtml" = "Chromium.desktop";
-      "application/xhtml+xml" = "Chromium.desktop";
-      "application/x-exension-xhtml" = "Chromium.desktop";
-      "application/x-exension-xht" = "Chromium.desktop";
+      "text/html" = "zen-beta.desktop";
+      "x-scheme-handler/http" = "zen-beta.desktop";
+      "x-scheme-handler/https" = "zen-beta.desktop";
+      "x-scheme-handler/about" = "zen-beta.desktop";
+      "x-scheme-handler/unknown" = "zen-beta.desktop";
+      "x-scheme-handler/chrome" = "zen-beta.desktop";
+      "application/x-exension-htm" = "zen-beta.desktop";
+      "application/x-exension-html" = "zen-beta.desktop";
+      "application/x-exension-shtml" = "zen-beta.desktop";
+      "application/xhtml+xml" = "zen-beta.desktop";
+      "application/x-exension-xhtml" = "zen-beta.desktop";
+      "application/x-exension-xht" = "zen-beta.desktop";
     };
   };
 
