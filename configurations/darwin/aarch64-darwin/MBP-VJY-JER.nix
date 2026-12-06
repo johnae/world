@@ -1,5 +1,6 @@
 {
   adminUser,
+  inputs,
   pkgs,
   ...
 }: {
@@ -18,6 +19,7 @@
 
   imports = [
     ../../../profiles/home-manager.nix
+    inputs.starmole.darwinModules.default
   ];
 
   #services.karabiner-elements.enable = true; ## doesn't work atm
@@ -33,6 +35,9 @@
   system.defaults.NSGlobalDomain.ApplePressAndHoldEnabled = false;
 
   services.tailscale.enable = true;
+
+  ## As root, for the tun device and sessions as other users. Config by hand in /etc/starmole.
+  services.starmole.enable = true;
 
   nix.enable = false;
 
