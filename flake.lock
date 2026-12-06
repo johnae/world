@@ -1892,6 +1892,7 @@
         "nur": "nur",
         "persway": "persway",
         "rust-overlay": "rust-overlay_2",
+        "starmole": "starmole",
         "systems": "systems_4",
         "tuwunel": "tuwunel",
         "victorialogs": "victorialogs",
@@ -1982,6 +1983,26 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "starmole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796508649,
+        "narHash": "sha256-9TUSnII4mQzyq7iMBH9GM7GTdpYgGd32+DWJZxCgI4M=",
+        "owner": "starmole-dev",
+        "repo": "starmole",
+        "rev": "b805320c06986635c31512cdd91b8c55f33befc6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "starmole-dev",
+        "repo": "starmole",
         "type": "github"
       }
     },

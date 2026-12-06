@@ -28,6 +28,7 @@
     ../../../profiles/laptop.nix
     ../../../profiles/restic-backup.nix
     ../../../profiles/state.nix
+    ../../../profiles/starmole.nix
     ../../../profiles/syncthing.nix
     ../../../profiles/tailscale.nix
     ../../../profiles/zram.nix

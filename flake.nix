@@ -78,6 +78,8 @@
     persway.inputs.flake-utils.follows = "flake-utils";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
     rust-overlay.url = "github:oxalica/rust-overlay";
+    starmole.inputs.nixpkgs.follows = "nixpkgs";
+    starmole.url = "github:starmole-dev/starmole";
     systems.url = "github:nix-systems/default";
     victorialogs.flake = false;
     victorialogs.url = "https://github.com/VictoriaMetrics/VictoriaLogs/releases/download/v1.55.0/victoria-logs-linux-amd64-v1.55.0.tar.gz"; # gh-release-update
