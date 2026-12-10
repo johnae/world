@@ -28,12 +28,15 @@ done < <(nix eval --impure --raw --expr \
 echo "${#attrs[@]} of $total outputs aren't in the cache"
 
 # --keep-going, and the failure held until after the upload: one package that
-# fails mustn't keep the others out of the cache.
+# fails mustn't keep the others out of the cache. A few outputs at a time, as
+# Nix holds a lock file open per store path it fetches, and one build of all
+# of them runs past the open file limit of a hosted runner.
+echo "open files: soft $(ulimit -Sn), hard $(ulimit -Hn)"
 status=0
-if ((${#attrs[@]})); then
-  nix build --no-link --keep-going --log-format raw --option log-lines 200 "${attrs[@]}" ||
+for ((i = 0; i < ${#attrs[@]}; i += 3)); do
+  nix build --no-link --keep-going --log-format raw --option log-lines 200 "${attrs[@]:i:3}" ||
     status=$?
-fi
+done
 
 if [ -n "${HYPERSPOOL_CONNECTION_NIXCACHE_UPLOAD:-}" ]; then
   dir=$(mktemp -d)
