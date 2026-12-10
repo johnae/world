@@ -32,11 +32,33 @@ echo "${#attrs[@]} of $total outputs aren't in the cache"
 # Nix holds a lock file open per store path it fetches, and one build of all
 # of them runs past the open file limit of a hosted runner.
 echo "open files: soft $(ulimit -Sn), hard $(ulimit -Hn)"
+# Diagnostics for the open file failures on hosted runners: every 20s, the open
+# fds and limit of each nix process and the guest's file counts.
+if [ "$(uname)" = Linux ]; then
+  (
+    nixes() { grep -l "^nix" /proc/[0-9]*/comm 2>/dev/null | cut -d/ -f3; }
+    for p in $(nixes); do
+      echo "fds: $p $(cat "/proc/$p/comm") $(grep 'open files' "/proc/$p/limits" 2>/dev/null)"
+    done
+    echo "fds: nr_open $(cat /proc/sys/fs/nr_open) file-max $(cat /proc/sys/fs/file-max)"
+    while sleep 20; do
+      line="file-nr $(tr '\t' ' ' < /proc/sys/fs/file-nr)"
+      for p in $(nixes); do
+        n=$(ls "/proc/$p/fd" 2>/dev/null | wc -l)
+        lim=$(awk '/open files/ {print $4}' "/proc/$p/limits" 2>/dev/null)
+        line+=" | $p $(tr -d '\0' < "/proc/$p/comm" 2>/dev/null) $n/$lim"
+      done
+      echo "fds: $line"
+    done
+  ) &
+  diag=$!
+fi
 status=0
 for ((i = 0; i < ${#attrs[@]}; i += 3)); do
   nix build --no-link --keep-going --log-format raw --option log-lines 200 "${attrs[@]:i:3}" ||
     status=$?
 done
+[ -n "${diag:-}" ] && kill "$diag" 2>/dev/null || true
 
 if [ -n "${HYPERSPOOL_CONNECTION_NIXCACHE_UPLOAD:-}" ]; then
   dir=$(mktemp -d)
