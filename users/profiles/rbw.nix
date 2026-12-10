@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  config,
   ...
 }: let
   # rbw passes --ttyname whenever the calling client has a terminal, so a
