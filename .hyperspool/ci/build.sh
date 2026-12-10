@@ -7,6 +7,9 @@
 set -euo pipefail
 system=${1:?usage: build.sh x86_64-linux|aarch64-darwin}
 cache=https://nixcache.9000.dev
+# Unpacking big sources opens many files at once, past the low soft limit some
+# runners start steps with.
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || ulimit -n 10240 2>/dev/null || true
 export NIX_CONFIG="accept-flake-config = true
 extra-substituters = $cache
 extra-trusted-public-keys = nixcache.9000.dev:MNr2kidQv9GfkQKUarqdpaufX7JMMSixX/cdlS5i5i0=
@@ -17,7 +20,7 @@ total=0
 while read -r attr path; do
   total=$((total + 1))
   hash=$(basename "$path" | cut -d- -f1)
-  if ! curl -fsSo /dev/null "$cache/$hash.narinfo"; then
+  if ! curl -fso /dev/null "$cache/$hash.narinfo"; then
     attrs+=(".#$attr") paths+=("$path")
   fi
 done < <(nix eval --impure --raw --expr \
