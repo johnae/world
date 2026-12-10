@@ -83,12 +83,13 @@
           fi
         fi
         install -d -o ${user name} -g ${user name} -m 700 "${home}" "${home}/work"
-        # The shell, as root, hands the token over on stdin.
+        # The shell, as root, hands the token over on stdin, through a pipe: on
+        # macOS, opening /dev/stdin opens a redirected file again, as the runner.
         exec /usr/bin/sudo -u ${user name} -H /usr/bin/env -i \
           PATH="$PATH" HOME="${home}" TMPDIR="${home}/work" \
           HYPERSPOOL_TOKEN_FILE=/dev/stdin \
           "${bin}" --url "${cfg.url}" --tags "${concatStringsSep "," r.tags}" \
-          --workdir "${home}/work" < "${token}"
+          --workdir "${home}/work" < <(cat "${token}")
       '';
       serviceConfig = {
         RunAtLoad = true;
