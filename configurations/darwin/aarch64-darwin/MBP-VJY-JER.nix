@@ -1,10 +1,16 @@
 {
   adminUser,
+  hostName,
   inputs,
   pkgs,
   ...
 }: {
   publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3whB+2bqDAIVKN/IMUmNQ9+xetwQzFwDwVxU38B6gE";
+  age.rekey = {
+    hostPubkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3whB+2bqDAIVKN/IMUmNQ9+xetwQzFwDwVxU38B6gE";
+    storageMode = "local";
+    localStorageDir = ../../../secrets/rekeyed + "/${hostName}";
+  };
 
   # age.secrets = {
   #   openai-api-key = {
