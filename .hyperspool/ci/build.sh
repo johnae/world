@@ -31,7 +31,7 @@ echo "${#attrs[@]} of $total outputs aren't in the cache"
 # fails mustn't keep the others out of the cache.
 status=0
 if ((${#attrs[@]})); then
-  nix build --no-link --keep-going --log-format raw --option log-lines 200 "${attrs[@]}" ||
+  nix build --no-link --keep-going --print-build-logs --log-format raw --option log-lines 200 "${attrs[@]}" ||
     status=$?
 fi
 
