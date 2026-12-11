@@ -58,12 +58,3 @@ nodes:
     timeout: 3h
     with:
       run: .hyperspool/ci/build.sh aarch64-darwin
-
-  containerdisk:
-    depends_on: [linux]
-    if: ${{ !input.pr && input.before != null }}
-    requires: [linux, nix]
-    timeout: 1h
-    with:
-      connections: [registry]
-      run: .hyperspool/ci/containerdisk.sh
