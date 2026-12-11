@@ -15,14 +15,6 @@
     claude-code-el.flake = false;
     claude-code-el.url = "github:stevemolitor/claude-code.el";
     claude-code.url = "github:sadjow/claude-code-nix";
-    tuwunel.inputs = {
-      flake-utils.follows = "flake-utils";
-      fenix.follows = "fenix";
-      crane.follows = "crane";
-      flake-compat.follows = "flake-compat";
-      nixpkgs.follows = "nixpkgs";
-    };
-    tuwunel.url = "github:matrix-construct/tuwunel";
     crane.url = "github:ipetkov/crane";
     devenv.inputs.flake-compat.follows = "flake-compat";
     devenv.inputs.nixpkgs.follows = "nixpkgs";
@@ -87,9 +79,6 @@
     victoriametrics-logs-datasource-plugin.url = "https://github.com/VictoriaMetrics/victorialogs-datasource/releases/download/v0.36.1/victoriametrics-logs-datasource-v0.36.1.tar.gz"; # gh-release-update
     victoriametrics-metrics-datasource-plugin.flake = false;
     victoriametrics-metrics-datasource-plugin.url = "https://github.com/VictoriaMetrics/victoriametrics-datasource/releases/download/v1.0.3/victoriametrics-metrics-datasource-v1.0.3.tar.gz"; # gh-release-update
-    wezterm.inputs.nixpkgs.follows = "nixpkgs";
-    wezterm.inputs.rust-overlay.follows = "rust-overlay";
-    wezterm.url = "github:wez/wezterm?dir=nix";
     zen-browser.inputs.nixpkgs.follows = "nixpkgs";
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     zjstatus.inputs.crane.follows = "crane";

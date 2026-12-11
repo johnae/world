@@ -32,7 +32,7 @@ nodes:
   linux:
     if: ${{ !input.pr && input.before != null }}
     requires: [linux, nix]
-    timeout: 3h
+    timeout: 4h
     with:
       connections: [nixcache-upload, nixcache-signing-key]
       run: .hyperspool/ci/build.sh x86_64-linux

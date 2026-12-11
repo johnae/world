@@ -25,10 +25,7 @@ in {
     github-actions-package-matrix-aarch64-linux = withSystem "aarch64-linux" (ctx @ {pkgs, ...}: let
       skip =
         (mapAttrsToList (name: _: name) (filterAttrs (name: _: hasPrefix "images/" name) pkgs))
-        ++ defaultSkip
-        ++ [
-          "wezterm"
-        ];
+        ++ defaultSkip;
     in {
       os = ["ubuntu-latest"];
       pkg = filter (item: !(elem item skip)) (mapAttrsToList (name: _: name) ctx.config.packages);
@@ -38,13 +35,13 @@ in {
     # so only the ones whose platforms include darwin are kept. Disk images
     # and cluster manifests are Linux artifacts, a few packages are `hello`
     # stand-ins on darwin, nordic (KDE icons) and devenv-test claim darwin but
-    # do not evaluate there, and tuwunel, a Linux server, fails to link.
+    # do not evaluate there.
     github-actions-package-matrix-aarch64-darwin = withSystem "aarch64-darwin" (ctx @ {pkgs, ...}: let
       buildsHere = name: drv:
         !(hasPrefix "images/" name)
         && !(hasSuffix "-diskformat" name)
         && !(hasPrefix "kubevirt-" name)
-        && !(elem name (defaultSkip ++ ["noctalia" "persway" "zwift" "nordic" "devenv-test" "tuwunel-latest"]))
+        && !(elem name (defaultSkip ++ ["noctalia" "persway" "zwift" "nordic" "devenv-test"]))
         && (builtins.tryEval (lib.meta.availableOn pkgs.stdenv.hostPlatform drv)).value;
     in {
       os = ["macos-latest"];

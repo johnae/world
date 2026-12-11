@@ -58,7 +58,7 @@ in
           database_backend = "rocksdb";
         };
       };
-      services.matrix-conduit.package = pkgs.tuwunel-latest;
+      services.matrix-conduit.package = pkgs.matrix-tuwunel;
       services.nginx.virtualHosts = {
         "matrix.${cfg.settings.global.server_name}" = {
           locations."/_matrix" = {

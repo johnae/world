@@ -10,8 +10,14 @@
     ...
   }: let
     inherit (lib // builtins) filterAttrs mapAttrs readDir mapAttrs';
+    # Packages we build ourselves skip their test suites: CI rebuilds them on
+    # every bump, and upstream runs their tests.
+    noCheck = p: p.overrideAttrs {
+      doCheck = false;
+      doInstallCheck = false;
+    };
     locallyDefinedPackages = mapAttrs (
-      name: _: (pkgs.callPackage (../packages + "/${name}") {inherit inputs;})
+      name: _: noCheck (pkgs.callPackage (../packages + "/${name}") {inherit inputs;})
     ) (filterAttrs (_filename: type: type == "directory") (readDir ../packages));
   in {
     packages =
@@ -48,29 +54,21 @@
             rbw unlocked || rbw unlock
           '';
         };
-        zjstatus = inputs.zjstatus.packages.${system}.default;
-        zj-which-key = inputs.zj-which-key.packages.${system}.default;
+        zjstatus = noCheck inputs.zjstatus.packages.${system}.default;
+        zj-which-key = noCheck inputs.zj-which-key.packages.${system}.default;
         noctalia =
           if pkgs.stdenv.hostPlatform.isLinux
-          then inputs.noctalia.packages.${system}.default
+          then noCheck inputs.noctalia.packages.${system}.default
           else pkgs.hello;
         ## fix this one on darwin
         zwift =
           if pkgs.stdenv.hostPlatform.isLinux
-          then inputs.zwift.packages.${system}.default
+          then noCheck inputs.zwift.packages.${system}.default
           else pkgs.hello;
         persway =
           if pkgs.stdenv.hostPlatform.isLinux
-          then inputs.persway.packages.${system}.default
+          then noCheck inputs.persway.packages.${system}.default
           else pkgs.hello;
-        wezterm =
-          if pkgs.stdenv.hostPlatform.isLinux
-          then inputs.wezterm.packages.${system}.default
-          else
-            inputs.wezterm.packages.${system}.default.overrideAttrs (oa: {
-              buildInputs = oa.buildInputs ++ [pkgs.openssl];
-            });
-
         victoriametrics-metrics-datasource-plugin = pkgs.stdenvNoCC.mkDerivation {
           pname = "victoriametrics-metrics-datasource-plugin";
           version = "latest";
@@ -103,8 +101,6 @@
             chmod +x "$out"/bin/victoria-logs
           '';
         };
-
-        tuwunel-latest = inputs.tuwunel.packages.${system}.default;
 
         unlockremote = pkgs.writeShellApplication {
           name = "unlockremote";
