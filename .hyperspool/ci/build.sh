@@ -24,7 +24,7 @@ while read -r attr path; do
     attrs+=(".#$attr") paths+=("$path")
   fi
 done < <(nix eval --impure --raw --expr \
-  "import $PWD/.hyperspool/ci/wanted.nix \"$system\" (builtins.getFlake \"$PWD\")")
+  "import $PWD/.hyperspool/ci/wanted.nix \"$system\" (builtins.getFlake \"git+file://$PWD\")")
 echo "${#attrs[@]} of $total outputs aren't in the cache"
 
 # --keep-going, and the failure held until after the upload: one package that
