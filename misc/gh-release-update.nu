@@ -7,7 +7,7 @@ let headers = if ('GH_TOKEN' in $env) {
 def get-eligible-flake-inputs [] {
   open flake.nix |
     lines |
-    filter { |line| $line | str contains "gh-release-update" } |
+    where { |line| $line | str contains "gh-release-update" } |
     split column -c --regex '\s+' |
     each { |row| 
            $row.column2 | split column -c '"' | each {|row| $row.column0 }
@@ -23,7 +23,7 @@ def update-release-url [url: string] {
     let api_url = $"https://api.github.com/repos/($url_parts.owner.0)/($url_parts.repo.0)/releases"
     print $"api_url: ($api_url)"
     let releases = (http get --headers $headers $api_url)
-    let new_version = ($releases | filter { |release| $release.draft == false and $release.prerelease == false } | first | get name | str replace "v" "")
+    let new_version = ($releases | where { |release| $release.draft == false and $release.prerelease == false } | first | get name | str replace "v" "")
     print $"new_version: ($new_version)"
     let new_url = $url | str replace --all $url_parts.version.0 $new_version
     open flake.nix | str replace $url $new_url | save -f flake.nix
@@ -33,7 +33,7 @@ def update-release-url [url: string] {
     let api_url = $"https://api.github.com/repos/($url_parts.owner.0)/($url_parts.repo.0)/releases"
     print $"api_url: ($api_url)"
     let releases = (http get --headers $headers $api_url)
-    let new_version = ($releases | filter { |release| $release.draft == false and $release.prerelease == false } | first | get name | str replace "v" "")
+    let new_version = ($releases | where { |release| $release.draft == false and $release.prerelease == false } | first | get name | str replace "v" "")
     print $"new_version: ($new_version)"
     let new_url = $url | str replace --all $url_parts.version.0 $new_version
     open flake.nix | str replace $url $new_url | save -f flake.nix
