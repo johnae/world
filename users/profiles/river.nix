@@ -17,37 +17,20 @@
     '';
   };
 
-  terminal-bin = "${pkgs.wezterm}/bin/wezterm start --always-new-process";
+  terminal-bin = "${pkgs.ghostty}/bin/ghostty";
 
-  _dev-env = {
-    name,
-    domain ? null,
-  }:
-    pkgs.writeShellApplication {
-      inherit name;
-      runtimeInputs = with pkgs; [wezterm];
-      text =
-        if domain == null
-        then ''
-          exec wezterm start --class ${name} --always-new-process
-        ''
-        else ''
-          exec wezterm start --class ${name} --domain ${name} --always-new-process --attach
-        '';
-    };
-
+  # A terminal on its own tag, started once and focused after. Ghostty wants a
+  # GTK application id for its class, so the app-id gets a "ghostty." prefix.
   dev-env = {
     name,
     tag,
-    domain ? null,
   }:
     pkgs.writeShellApplication {
       inherit name;
       runtimeInputs = with pkgs; [jq lswt];
       text = ''
-        if ! lswt -j | jq -e '.toplevels[] | select(."app-id" == "${name}")' > /dev/null; then
-          # shellcheck disable=SC2093,SC2016
-          riverctl spawn '${_dev-env {inherit name domain;}}/bin/${name}'
+        if ! lswt -j | jq -e '.toplevels[] | select(."app-id" == "ghostty.${name}")' > /dev/null; then
+          riverctl spawn '${terminal-bin} --class=ghostty.${name}'
         fi
         exec riverctl set-focused-tags ${toString tag}
       '';
@@ -56,12 +39,6 @@
   local-dev = dev-env {
     name = "local-dev";
     tag = 128;
-  };
-
-  remote-dev = dev-env {
-    name = "remote-dev";
-    tag = 256;
-    domain = "remote-dev";
   };
 
   river-menu = pkgs.writeShellApplication {
@@ -148,7 +125,6 @@ in {
     map.normal."Super+Shift E" = "spawn '${local-dev}/bin/local-dev'";
 
     map.normal."Super+Shift Minus" = "spawn 'passonly=y ${pkgs.scripts}/bin/fuzzel-rbw'";
-    map.normal."Super+Shift R" = "spawn '${remote-dev}/bin/remote-dev'";
 
     map.normal."Super+Shift Space" = "send-layout-cmd luatile 'next_tag_layout()'";
 
@@ -194,8 +170,7 @@ in {
       "-app-id 'chromium-browser (/home/john/.config/chromium-work)' tags '2'"
       "-app-id 'firefox' tags '4'"
       "-app-id 'chromium-browser (/home/john/.config/chromium-private)' tags '8'"
-      "-app-id 'local-dev' tags '128'"
-      "-app-id 'remote-dev' tags '256'"
+      "-app-id 'ghostty.local-dev' tags '128'"
       "-app-id 'chromium-browser *' ssd"
       "-app-id 'org.gnome.Nautilus' ssd"
       "-app-id 'firefox' ssd"

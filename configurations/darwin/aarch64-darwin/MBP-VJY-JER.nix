@@ -55,34 +55,7 @@
     };
   };
 
-  environment.systemPackages = let
-    wezterm-local = pkgs.writeShellApplication {
-      name = "wezterm-local";
-      runtimeInputs = [pkgs.wezterm pkgs.nushell];
-      text = ''
-        export PATH="/Users/john/.nix-profile/bin:/etc/profiles/per-user/john/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
-        set +u
-        # shellcheck disable=SC1091
-        source /etc/bashrc
-        set -u
-        export SHELL=nu
-        wezterm start --always-new-process "$@"
-      '';
-    };
-    wezterm-local-mux = pkgs.writeShellApplication {
-      name = "wezterm-local-mux";
-      runtimeInputs = [pkgs.wezterm pkgs.nushell];
-      text = ''
-        export PATH="/Users/john/.nix-profile/bin:/etc/profiles/per-user/john/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin:$PATH"
-        set +u
-        # shellcheck disable=SC1091
-        source /etc/bashrc
-        set -u
-        export SHELL=nu
-        wezterm start --always-new-process --domain local-dev --attach "$@"
-      '';
-    };
-  in [
+  environment.systemPackages = [
     pkgs.bottom
     pkgs.devenv
     pkgs.fd
@@ -96,8 +69,6 @@
     pkgs.stats
     pkgs.vim
     pkgs.zip
-    wezterm-local
-    wezterm-local-mux
   ];
 
   fonts.packages = with pkgs; [

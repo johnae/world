@@ -22,7 +22,7 @@ in {
     ./rbw.nix
     ./ssh.nix
     ./starship.nix
-    ./wezterm/default.nix
+    ./ghostty.nix
     ./zellij.nix
   ];
 

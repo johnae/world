@@ -50,8 +50,8 @@
     '';
   };
 
-  terminal-bin = "${pkgs.wezterm}/bin/wezterm start --always-new-process";
-  editor = ''${terminal-bin} start --class=hx hx'';
+  terminal-bin = "${pkgs.ghostty}/bin/ghostty";
+  editor = ''${terminal-bin} --class=ghostty.hx -e hx'';
 
   fonts = {
     names = ["Roboto" "Font Awesome 5 Free" "Font Awesome 5 Brands" "Arial" "sans-serif"];

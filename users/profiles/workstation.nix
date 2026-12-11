@@ -27,7 +27,7 @@ in {
       # ./spotifyd.nix
       ./sway.nix
       ./waybar.nix
-      ./wezterm/default.nix
+      ./ghostty.nix
       ./wlsunset.nix
       ./zen.nix
     ];

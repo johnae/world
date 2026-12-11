@@ -36,69 +36,6 @@
     '';
   };
 
-  openZellijSession = pkgs.writeShellApplication {
-    name = "open-zellij-session";
-    runtimeInputs = [pkgs.scripts pkgs.niri pkgs.jq];
-    text = ''
-      # Get window ID for a given title prefix
-      # shellcheck disable=SC2088
-      get_window_id() {
-        local title_prefix="$1"
-        niri msg -j windows | jq -r '.[] | select(.app_id == "wezterm_zellij_'"$title_prefix"'") | .id' | head -n1
-      }
-      DOMAIN="$(fuzzel-wezterm)"
-      if [ -n "$DOMAIN" ]; then
-        if [[ "$DOMAIN" == local* ]]; then
-          PROJECT_PATH="$(list-projects ~/Development | fuzzel -d)"
-        else
-          PROJECT_PATH="$(list-projects "$DOMAIN:~/Development" | fuzzel -d)"
-        fi
-        PROJECT_NAME="$(basename "$PROJECT_PATH")"
-        MAIN="''${PROJECT_NAME}_main"
-        AUX="''${PROJECT_NAME}_aux"
-
-        # Check if windows already exist and focus them if they do
-        MAIN_WINDOW_ID=$(get_window_id "$MAIN")
-        AUX_WINDOW_ID=$(get_window_id "$AUX")
-
-        if [ -n "$MAIN_WINDOW_ID" ] && [ -n "$AUX_WINDOW_ID" ]; then
-          niri msg action focus-window --id "$MAIN_WINDOW_ID"
-          exit 0
-        elif [ -n "$MAIN_WINDOW_ID" ]; then
-          niri msg action focus-window --id "$MAIN_WINDOW_ID"
-        elif [ -n "$AUX_WINDOW_ID" ]; then
-          niri msg action focus-window --id "$AUX_WINDOW_ID"
-        fi
-
-
-        # Create zellij sessions in the appropriate context (remote or local)
-        if [[ "$DOMAIN" == local* ]]; then
-          # Create zellij sessions locally
-          zellij attach -b "$AUX" options --default-cwd "$PROJECT_PATH" || true
-          zellij attach -b "$MAIN" options --default-cwd "$PROJECT_PATH" || true
-
-          # Open wezterm windows locally (only if they don't exist)
-          if [ -z "''${MAIN_WINDOW_ID:-}" ]; then
-            niri msg action spawn-sh -- "wezterm start --class 'wezterm_zellij_$MAIN' -- zellij attach '$MAIN'"
-          fi
-          if [ -z "''${AUX_WINDOW_ID:-}" ]; then
-            niri msg action spawn-sh -- "wezterm start --class 'wezterm_zellij_$AUX' -- zellij attach '$AUX'"
-          fi
-        else
-          # Create zellij sessions on remote host
-          # shellcheck disable=SC2029
-          echo "zellij attach -b '$AUX' options --default-cwd '$PROJECT_PATH' || true; zellij attach -b '$MAIN' options --default-cwd '$PROJECT_PATH' || true" | ssh "$DOMAIN" bash
-          # Open wezterm windows via SSH (only if they don't exist)
-          if [ -z "''${MAIN_WINDOW_ID:-}" ]; then
-            niri msg action spawn-sh -- "wezterm ssh --class 'wezterm_zellij_$MAIN' '$DOMAIN' -- zellij attach '$MAIN'"
-          fi
-          if [ -z "''${AUX_WINDOW_ID:-}" ]; then
-            niri msg action spawn-sh -- "wezterm ssh --class 'wezterm_zellij_$AUX' '$DOMAIN' -- zellij attach '$AUX'"
-          fi
-        fi
-      fi
-    '';
-  };
   extraConfig = pkgs.writeText "extra-niri-config" ''
     blur {
       passes 2
@@ -255,7 +192,7 @@ in {
 
     binds = {
       "Mod+Shift+Slash".action.show-hotkey-overlay = [];
-      "Super+Return".action.spawn = ["wezterm" "start" "--always-new-process"];
+      "Super+Return".action.spawn = ["ghostty"];
       # "Mod+D".action.spawn = "fuzzel";
       "Mod+D".action.spawn-sh = "${noctaliaIPC} panel-toggle launcher";
       "Super+Alt+L".action.spawn-sh = "${noctaliaIPC} session lock";
@@ -409,7 +346,6 @@ in {
 
       "Mod+W".action.toggle-column-tabbed-display = [];
 
-      "Mod+Shift+w".action.spawn = ["sh" "-c" "${openZellijSession}/bin/open-zellij-session"];
       "Mod+Minus".action.spawn = ["sh" "-c" "${pkgs.scripts}/bin/rofi-rbw"];
       "Mod+Shift+Minus".action.spawn = ["sh" "-c" "passonly=y ${pkgs.scripts}/bin/rofi-rbw"];
       "Mod+Shift+Equal".action.spawn = ["sh" "-c" "codeonly=y ${pkgs.scripts}/bin/rofi-rbw"];
