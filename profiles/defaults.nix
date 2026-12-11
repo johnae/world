@@ -40,6 +40,7 @@
   };
 
   environment.systemPackages = [
+    pkgs.age
     pkgs.binutils
     pkgs.blueman
     pkgs.bluez
@@ -77,6 +78,7 @@
     pkgs.sd
     pkgs.serpl
     pkgs.socat
+    pkgs.sops
     pkgs.tmux
     pkgs.tree
     pkgs.tpm2-tss
