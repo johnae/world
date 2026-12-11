@@ -18,15 +18,13 @@ b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 # An installation token lasts an hour, minted from a ten minute JWT.
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-# The key may be stored as PEM text, with its newlines escaped, or base64'd.
-jq -r 'if (.value | type) == "string" then .value else .value.private_key end
-  | gsub("\\\\n"; "\n") | gsub("\r"; "")' \
+# The PEM is rebuilt from its armor and body, so a key whose newlines became
+# spaces or escapes when it was pasted still loads.
+jq -r '(if (.value | type) == "string" then .value else .value.private_key end)
+  | gsub("\\\\n"; "\n") | capture("(?<head>-----BEGIN [A-Z ]+-----)(?<body>[A-Za-z0-9+/=\\s]+)(?<foot>-----END [A-Z ]+-----)")
+  | "\(.head)\n\(.body | gsub("\\s"; "") | [scan(".{1,64}")] | join("\n"))\n\(.foot)"' \
   "$HYPERSPOOL_CONNECTION_WORLD_UPDATER" > "$dir/app.pem"
-if ! grep -q -- '-----BEGIN' "$dir/app.pem"; then
-  tr -d ' \n' < "$dir/app.pem" | base64 -d > "$dir/decoded.pem"
-  mv "$dir/decoded.pem" "$dir/app.pem"
-fi
-echo "app key: $(grep -m1 -- '-----BEGIN' "$dir/app.pem" || echo 'no PEM header'), $(wc -l < "$dir/app.pem") lines"
+echo "app key: $(head -1 "$dir/app.pem"), $(wc -l < "$dir/app.pem") lines"
 now=$(date +%s)
 header=$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64)
 claims=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$app_id" | b64)
