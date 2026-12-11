@@ -67,4 +67,15 @@ if [ -z "$pr" ]; then
 else
   echo "pushed onto #$pr"
 fi
-gh pr merge -R "$repo" --auto -d -s "$pr"
+
+# Only arms auto-merge, so GitHub merges once hyperspool/ci passes. Unlike
+# `gh pr merge --auto`, this never merges on the spot when the app's token can
+# bypass the required check; then the pull request stays open for a person.
+id=$(gh pr view -R "$repo" "$pr" --json id --jq .id)
+if gh api graphql -f id="$id" -f query='mutation($id: ID!) {
+  enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { clientMutationId }
+}' > /dev/null; then
+  echo "auto-merge armed on #$pr"
+else
+  echo "couldn't arm auto-merge on #$pr; it waits for a person" >&2
+fi
