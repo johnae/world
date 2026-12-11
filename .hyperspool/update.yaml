@@ -1,0 +1,20 @@
+# Every night, update world's flake inputs and release pins and open a pull
+# request with them. Auto-merge waits for the required hyperspool/ci check, so
+# nothing merges that ci hasn't passed.
+name: update
+on:
+  - cron: "0 0 * * *"
+    tz: UTC
+concurrency:
+  group: update
+  policy: cancel_running
+nodes:
+  update:
+    requires: [linux, nix]
+    timeout: 1h
+    with:
+      checkout:
+        repo: https://github.com/johnae/world.git
+        commit: main
+      connections: [world-updater]
+      run: .hyperspool/ci/update.sh
