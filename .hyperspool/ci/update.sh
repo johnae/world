@@ -18,8 +18,15 @@ b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 # An installation token lasts an hour, minted from a ten minute JWT.
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-jq -r 'if (.value | type) == "string" then .value else .value.private_key end' \
+# The key may be stored as PEM text, with its newlines escaped, or base64'd.
+jq -r 'if (.value | type) == "string" then .value else .value.private_key end
+  | gsub("\\\\n"; "\n") | gsub("\r"; "")' \
   "$HYPERSPOOL_CONNECTION_WORLD_UPDATER" > "$dir/app.pem"
+if ! grep -q -- '-----BEGIN' "$dir/app.pem"; then
+  tr -d ' \n' < "$dir/app.pem" | base64 -d > "$dir/decoded.pem"
+  mv "$dir/decoded.pem" "$dir/app.pem"
+fi
+echo "app key: $(grep -m1 -- '-----BEGIN' "$dir/app.pem" || echo 'no PEM header'), $(wc -l < "$dir/app.pem") lines"
 now=$(date +%s)
 header=$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64)
 claims=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$app_id" | b64)
