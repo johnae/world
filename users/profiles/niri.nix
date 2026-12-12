@@ -108,6 +108,8 @@ in {
       {sh = "systemctl restart --user kanshi.service";}
     ];
 
+    prefer-no-csd = true;
+
     hotkey-overlay.skip-at-startup = true;
 
     cursor = {

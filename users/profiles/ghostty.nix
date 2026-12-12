@@ -31,6 +31,13 @@ in {
         font-size = 14;
         theme = "nord-gogh";
         background-opacity = 0.91;
+        cursor-style = "block";
+        cursor-style-blink = false;
+        # Shell integration would turn the cursor into a bar at the prompt.
+        shell-integration-features = "no-cursor";
+      }
+      // lib.optionalAttrs (!isDarwin) {
+        window-decoration = "none";
       }
       // lib.optionalAttrs isDarwin {
         background-blur = 20;
