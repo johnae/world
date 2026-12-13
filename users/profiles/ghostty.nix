@@ -41,6 +41,9 @@ in {
       }
       // lib.optionalAttrs isDarwin {
         background-blur = 20;
+        # Hosts reached over ssh rarely know xterm-ghostty, and without its terminfo
+        # backspace moves the cursor forward.
+        term = "xterm-256color";
         command = "${darwin-shell}/bin/ghostty-shell";
       };
     # Nord as Gogh ships it, the scheme wezterm called "Nord (Gogh)".
