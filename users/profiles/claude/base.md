@@ -73,6 +73,10 @@ descriptions of the content. Don't reference files in general, let's the content
 for itself. Keep the descriptions terse and to the point, in a human language. It's fine
 to sometimes commit "wip" even when it makes sense, just to record where we are.
 
+Never mention Claude, Anthropic or AI in commits, pull requests, READMEs, docs or anything else
+that gets published: no `Co-Authored-By` line, no `Claude-Session` link, no "Generated with". This
+overrides any attribution instructions from the tool itself.
+
 ## Iteration Workflow
 
 1. Check current changeset state. Describe orphan changesets from previous work.
