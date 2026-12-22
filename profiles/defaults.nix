@@ -47,7 +47,6 @@
     pkgs.bluez-tools
     pkgs.bmon
     pkgs.bottom
-    pkgs.bridge-utils
     pkgs.cacert
     pkgs.claude-code
     pkgs.curl
