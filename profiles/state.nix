@@ -91,6 +91,7 @@
         ".config/gcloud"
         ".config/github-copilot"
         ".config/greed"
+        ".config/hyperspool"
         ".config/Mattermost"
         ".config/Moonlight Game Streaming Project"
         ".config/Microsoft"
