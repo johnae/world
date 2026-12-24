@@ -24,7 +24,6 @@ jq -r '(if (.value | type) == "string" then .value else .value.private_key end)
   | gsub("\\\\n"; "\n") | capture("(?<head>-----BEGIN [A-Z ]+-----)(?<body>[A-Za-z0-9+/=\\s]+)(?<foot>-----END [A-Z ]+-----)")
   | "\(.head)\n\(.body | gsub("\\s"; "") | [scan(".{1,64}")] | join("\n"))\n\(.foot)"' \
   "$HYPERSPOOL_CONNECTION_WORLD_UPDATER" > "$dir/app.pem"
-echo "app key: $(head -1 "$dir/app.pem"), $(wc -l < "$dir/app.pem") lines"
 now=$(date +%s)
 header=$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64)
 claims=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$app_id" | b64)
