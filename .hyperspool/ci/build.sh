@@ -11,8 +11,13 @@ cache=https://nixcache.9000.dev
 # Unpacking big sources opens many files at once, past the low soft limit some
 # runners start steps with.
 ulimit -n "$(ulimit -Hn)" 2>/dev/null || ulimit -n 10240 2>/dev/null || true
+# On a hosted runner, 8 cores and 24 GB, eight builds of eight threads each run it
+# out of memory until it stops answering and is given up on.
+jobs=auto cores=0
+if [ "$system" = x86_64-linux ]; then jobs=4 cores=4; fi
 export NIX_CONFIG="accept-flake-config = true
-max-jobs = auto
+max-jobs = $jobs
+cores = $cores
 extra-substituters = $cache
 extra-trusted-public-keys = nixcache.9000.dev:MNr2kidQv9GfkQKUarqdpaufX7JMMSixX/cdlS5i5i0=
 ${NIX_CONFIG:-}"
@@ -38,23 +43,25 @@ HOOK
 post-build-hook = $dir/upload"
 fi
 
-attrs=() paths=()
+drvs=() paths=()
 total=0
-while read -r attr path; do
+while read -r attr path drv; do
   total=$((total + 1))
   hash=$(basename "$path" | cut -d- -f1)
   if ! curl -fso /dev/null "$cache/$hash.narinfo"; then
-    attrs+=(".#$attr") paths+=("$path")
+    echo "to build: $attr"
+    drvs+=("$drv") paths+=("$path")
   fi
 done < <(nix eval --impure --raw --expr \
   "import $PWD/.hyperspool/ci/wanted.nix \"$system\" (builtins.getFlake \"git+file://$PWD\")")
-echo "${#attrs[@]} of $total outputs aren't in the cache"
+echo "${#drvs[@]} of $total outputs aren't in the cache"
 
 # --keep-going, and the failure held until after the upload: one package that
-# fails mustn't keep the others out of the cache.
+# fails mustn't keep the others out of the cache. Given derivations, nix build
+# doesn't hold the hosts' evaluation, 7 GB, in memory while they build.
 status=0
-if ((${#attrs[@]})); then
-  nix build --no-link --keep-going --print-build-logs --log-format raw --option log-lines 200 "${attrs[@]}" ||
+if ((${#drvs[@]})); then
+  nix build --no-link --keep-going --log-format raw-with-logs --option log-lines 200 "${drvs[@]}" ||
     status=$?
 fi
 

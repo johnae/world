@@ -1,6 +1,6 @@
-# What CI builds and caches for one system, as "ATTR OUTPATH" lines: the hosts'
-# systems and the CI package matrix, less the disk images, which are too big
-# for the cache.
+# What CI builds and caches for one system, as "ATTR OUTPATH DRV^OUTPUT" lines, the
+# last for nix build to take without evaluating anything again: the hosts' systems
+# and the CI package matrix, less the disk images, which are too big for the cache.
 system: flake: let
   inherit (builtins) attrNames concatStringsSep filter match;
   image = name: match ".*-(qcow2|containerdisk|diskformat)" name != null;
@@ -31,4 +31,4 @@ system: flake: let
     then darwin
     else nixos;
 in
-  concatStringsSep "" (map (x: "${x.attr} ${x.drv.outPath}\n") (hosts ++ packages))
+  concatStringsSep "" (map (x: "${x.attr} ${x.drv.outPath} ${x.drv.drvPath}^${x.drv.outputName}\n") (hosts ++ packages))
