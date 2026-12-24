@@ -1,9 +1,10 @@
 # world's CI on hyperspool.dev, in the john org's world project. Lint and check
 # on every push to main and every pull request; then each system's hosts and
-# packages, built only where nixcache.9000.dev lacks them. Pushes to main
-# upload to nixcache, with connections only they get; pull requests and builds
-# started by hand use the -nocache nodes, which ask for none. Linux builds on
-# hosted nix runners, aarch64-darwin on the mac mini.
+# packages, built only where nixcache.9000.dev lacks them and uploaded there, so
+# what a pull request built is cached before it merges. A pull request from a
+# fork waits for approval and gets no connections unless it's built with secrets;
+# read it first. Linux builds on hosted nix runners, aarch64-darwin on the mac
+# mini.
 name: ci
 on:
   - event: git.push
@@ -30,31 +31,15 @@ nodes:
       run: nix run .#world -- check
 
   linux:
-    if: ${{ !input.pr && input.before != null }}
     requires: [linux, nix]
     timeout: 4h
     with:
       connections: [nixcache-upload, nixcache-signing-key]
       run: .hyperspool/ci/build.sh x86_64-linux
 
-  linux-nocache:
-    if: ${{ !!input.pr || input.before == null }}
-    requires: [linux, nix]
-    timeout: 3h
-    with:
-      run: .hyperspool/ci/build.sh x86_64-linux
-
   darwin:
-    if: ${{ !input.pr && input.before != null }}
     requires: [macos, aarch64-darwin]
     timeout: 3h
     with:
       connections: [nixcache-upload, nixcache-signing-key]
-      run: .hyperspool/ci/build.sh aarch64-darwin
-
-  darwin-nocache:
-    if: ${{ !!input.pr || input.before == null }}
-    requires: [macos, aarch64-darwin]
-    timeout: 3h
-    with:
       run: .hyperspool/ci/build.sh aarch64-darwin

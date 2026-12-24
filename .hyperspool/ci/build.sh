@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds what nixcache.9000.dev doesn't have yet of world's hosts and packages
 # for SYSTEM, so a run with nothing new builds and downloads nothing. With the
-# nixcache-upload and nixcache-signing-key connections, which only main gets,
-# it uploads each path as soon as it's built, then the flake's inputs, so
-# runners fetch those from the cache and not from GitHub's rate-limited API. A
-# run that times out still leaves what it built in the cache.
+# nixcache-upload and nixcache-signing-key connections it uploads each path as
+# soon as it's built, then the flake's inputs, so runners fetch those from the
+# cache and not from GitHub's rate-limited API. A run that times out still leaves
+# what it built in the cache.
 set -euo pipefail
 system=${1:?usage: build.sh x86_64-linux|aarch64-darwin}
 cache=https://nixcache.9000.dev
