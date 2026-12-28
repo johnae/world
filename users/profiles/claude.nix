@@ -35,6 +35,10 @@ in {
     '';
   };
 
+  # The default is a plain claude-code, use the wrapper above so that sessions
+  # started over ACP get the secrets too.
+  home.packages = [(pkgs.claude-agent-acp.override {inherit claude-code;})];
+
   programs.claude-code = {
     enable = true;
     package = claude-code;
