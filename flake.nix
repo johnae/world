@@ -74,7 +74,7 @@
     starmole.url = "github:starmole-dev/starmole";
     systems.url = "github:nix-systems/default";
     victorialogs.flake = false;
-    victorialogs.url = "https://github.com/VictoriaMetrics/VictoriaLogs/releases/download/v1.56.0/victoria-logs-linux-amd64-v1.56.0.tar.gz"; # gh-release-update
+    victorialogs.url = "https://github.com/VictoriaMetrics/VictoriaLogs/releases/download/v1.57.0/victoria-logs-linux-amd64-v1.57.0.tar.gz"; # gh-release-update
     victoriametrics-logs-datasource-plugin.flake = false;
     victoriametrics-logs-datasource-plugin.url = "https://github.com/VictoriaMetrics/victorialogs-datasource/releases/download/v0.36.1/victoriametrics-logs-datasource-v0.36.1.tar.gz"; # gh-release-update
     victoriametrics-metrics-datasource-plugin.flake = false;
