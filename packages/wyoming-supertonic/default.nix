@@ -9,7 +9,7 @@
 python3Packages.buildPythonApplication {
   pname = "wyoming-supertonic";
   version = "0.1.0";
-  format = "other";
+  pyproject = false;
 
   src = ./.;
 

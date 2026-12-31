@@ -11,7 +11,7 @@
 python3Packages.buildPythonApplication {
   pname = "wyoming-whisper-cpp";
   version = "0.1.0";
-  format = "other";
+  pyproject = false;
 
   src = ./.;
 

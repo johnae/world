@@ -14,7 +14,7 @@
 python3Packages.buildPythonApplication {
   pname = "wyoming-qwen-asr";
   version = "0.1.0";
-  format = "other";
+  pyproject = false;
 
   src = ./.;
 
