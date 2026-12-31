@@ -1,6 +1,6 @@
 --- a/homeassistant/components/conversation/chat_log.py
 +++ b/homeassistant/components/conversation/chat_log.py
-@@ -359,18 +359,32 @@
+@@ -403,19 +403,33 @@
              return False
  
          last_msg = self.content[-1]
@@ -8,6 +8,7 @@
 +            "?",
 +            ";",  # Greek question mark
 +            "？",  # Chinese question mark
++            "؟",  # Arabic question mark
 +        )
  
 -        return (
@@ -19,6 +20,7 @@
 -                    "?",
 -                    ";",  # Greek question mark
 -                    "？",  # Chinese question mark
+-                    "؟",  # Arabic question mark
 -                )
 -            )
 -        )

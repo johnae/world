@@ -335,11 +335,13 @@
     recommendedGzipSettings = true;
     recommendedOptimisation = true;
     recommendedBrotliSettings = true;
+    # tailscaleAuth's /auth location sets the headers it needs itself.
+    checkConfig.skips = lib.mkOptionDefault ["proxy_set_header_redefinition"];
     commonHttpConfig = ''
       ignore_invalid_headers off;
       map $auth_user $auth_email {
-        ~^(?<user_no_dash>[^-]+)-.*$ $user_no_dash@9000.dev;
-        ~^(?<user>[^@]+)@passkey$ $user@9000.dev;
+        ~^(?<user_no_dash>[^-\r\n]+)-.*$ $user_no_dash@9000.dev;
+        ~^(?<user>[^@\r\n]+)@passkey$ $user@9000.dev;
         default $auth_user;
       }
     '';
